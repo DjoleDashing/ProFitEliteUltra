@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ProFit Ultra Elite | Djordje Popovic</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Montserrat:wght@400;700;900&display=swap');
+        
+        :root { --neon: #42d1f5; --gold: #fbc02d; --dark: #05070a; }
+        body { background-color: var(--dark); color: white; font-family: 'Montserrat', sans-serif; -webkit-user-select: none; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; }
+        .neon-text { color: var(--neon); text-shadow: 0 0 10px rgba(66, 209, 245, 0.5); }
+        
+        /* Hero slika sa tvojim likom */
+        .hero-banner {
+            width: 100%;
+            height: 250px;
+            background: url('https://r.jina.ai/i/440536c4b92b453e961917f30df45f5a') no-repeat center center;
+            background-size: cover;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(66, 209, 245, 0.3);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 100px;
+            background: linear-gradient(transparent, var(--dark));
+        }
+
+        .timer-progress {
+            width: 200px; height: 200px; border-radius: 50%;
+            background: conic-gradient(var(--neon) var(--p), #111 0deg);
+            display: flex; align-items: center; justify-content: center;
+            transition: --p 0.1s linear;
+        }
+        .timer-progress::after { content: ""; position: absolute; width: 180px; height: 180px; background: var(--dark); border-radius: 50%; }
+        
+        @property --p { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <div class="max-w-[450px] mx-auto min-h-screen">
+        
+        <header class="p-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-black orbitron italic neon-text">PRO<span class="text-white">FIT</span></h1>
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Djordje Popovic Edition</p>
+            </div>
+            <div id="premBadge" onclick="showPremium()" class="bg-amber-400 text-black text-[10px] font-black px-5 py-2 rounded-full cursor-pointer uppercase shadow-lg">
+                Premium
+            </div>
+        </header>
+
+        <div class="px-6 grid grid-cols-3 gap-3 mb-6">
+            <div class="glass p-4 text-center">
+                <p class="text-[8px] text-slate-500 font-bold uppercase">Workouts</p>
+                <p id="statTotal" class="text-xl font-black">0</p>
+            </div>
+            <div class="glass p-4 text-center">
+                <p class="text-[8px] text-slate-500 font-bold uppercase">Calories</p>
+                <p id="statKcal" class="text-xl font-black text-orange-500">0</p>
+            </div>
+            <div class="glass p-4 text-center">
+                <p class="text-[8px] text-slate-500 font-bold uppercase">Level</p>
+                <p id="statLevel" class="text-xl font-black text-amber-400">1</p>
+            </div>
+        </div>
+
+        <div class="px-6 flex space-x-2 mb-6">
+            <button onclick="switchTab('workout')" id="tabW" class="flex-1 py-4 rounded-2xl font-black text-[11px] uppercase bg-white text-black shadow-xl">Training</button>
+            <button onclick="switchTab('diet')" id="tabD" class="flex-1 py-4 rounded-2xl font-black text-[11px] uppercase glass text-slate-400">Ishrana ⭐</button>
+        </div>
+
+        <main id="appContent" class="px-6 pb-10">
+            </main>
+
+    </div>
+
+    <div id="exModal" class="fixed inset-0 bg-black z-[2000] hidden flex flex-col p-8">
+        <div class="flex justify-between items-center mb-8">
+            <button onclick="closeEx()" class="w-10 h-10 glass rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+            <h2 id="exName" class="text-xl font-black orbitron neon-text italic uppercase">Vežba</h2>
+            <div class="w-10"></div>
+        </div>
+        
+        <img id="exImg" src="" class="w-full h-56 object-cover rounded-[30px] border border-white/10 mb-8 shadow-2xl">
+
+        <div class="flex-1 flex flex-col items-center justify-center">
+            <div class="timer-progress" id="timerCircle">
+                <span id="timerText" class="relative z-10 text-6xl font-black orbitron">45</span>
+            </div>
+        </div>
+
+        <button id="startBtn" onclick="toggleTimer()" class="w-full bg-[#42d1f5] text-black py-6 rounded-[24px] font-black text-2xl uppercase shadow-2xl active:scale-95 transition-all">START</button>
+    </div>
+
+    <div id="premiumPanel" class="fixed inset-0 bg-[#05070a] z-[3000] hidden flex flex-col items-center justify-center p-10 text-center">
+        <div class="w-24 h-24 bg-amber-400 rounded-full flex items-center justify-center mb-6 shadow-2xl"><i class="fas fa-crown text-4xl text-black"></i></div>
+        <h2 class="text-3xl font-black orbitron italic mb-4">ULTRA ACCESS</h2>
+        <p class="text-slate-400 text-sm mb-10 leading-relaxed">Otključaj 500+ vežbi i planove ishrane koje je kreirao Djordje Popovic.</p>
+        <button onclick="window.location.href='https://paypal.me/DjordjePopovic119/30'" class="w-full bg-[#42d1f5] text-black py-5 rounded-2xl font-black text-xl uppercase mb-8">PayPal €30.00</button>
+        <input type="text" id="activationCode" placeholder="KOD" class="w-full bg-transparent border-b border-[#42d1f5] p-3 text-center font-black tracking-[8px] text-[#42d1f5] outline-none mb-6 uppercase">
+        <button onclick="checkCode()" class="text-amber-400 font-black uppercase text-xs">Aktiviraj</button>
+        <button onclick="hidePremium()" class="mt-8 text-slate-600 font-bold uppercase text-[10px]">Zatvori</button>
+    </div>
+
+    <script>
+        const tick = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-mechanical-clock-tick-1102.mp3');
+        const complete = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3');
+
+        const db = [
+            { n: "Standardni Sklekovi", img: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZueXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKuylOmX8Re0N3O/giphy.gif", kcal: 25 },
+            { n: "Duboki Čučnjevi", img: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHRneHdwcXdxeXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKuylOmX8Re0N3O/giphy.gif", kcal: 20 },
+            { n: "Plank Hold", img: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHRneHdwcXdxeXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKuylOmX8Re0N3O/giphy.gif", kcal: 15 },
+            { n: "Eksplozivni Burpees", img: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHRneHdwcXdxeXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKuylOmX8Re0N3O/giphy.gif", kcal: 40 }
+        ];
+
+        let state = JSON.parse(localStorage.getItem('profit_state_v2')) || { kcal: 0, count: 0, isPrem: false };
+        let currentTab = 'workout';
+        let timer = null;
+        let timeLeft = 45;
+        let activeEx = null;
+
+        function save() { localStorage.setItem('profit_state_v2', JSON.stringify(state)); }
+
+        function render() {
+            const container = document.getElementById('appContent');
+            document.getElementById('statTotal').innerText = state.count;
+            document.getElementById('statKcal').innerText = state.totalKcal || state.kcal;
+            document.getElementById('statLevel').innerText = Math.floor(state.count / 10) + 1;
+
+            if (currentTab === 'workout') {
+                container.innerHTML = `
+                    <div class="hero-banner">
+                        <div class="relative z-10">
+                            <h2 class="text-xl font-black orbitron text-white uppercase italic">Treniraj sa Djordjem</h2>
+                            <p class="text-[10px] font-bold text-[#42d1f5] uppercase tracking-widest">Dnevni izazov otvoren</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        ${db.map((ex, i) => {
+                            const locked = i > 1 && !state.isPrem;
+                            return `
+                                <div onclick="${locked?'showPremium()':'openEx('+i+')'}" class="glass p-5 flex items-center justify-between transition-all active:scale-95 ${locked?'opacity-30':''}">
+                                    <div class="flex items-center space-x-4">
+                                        <img src="${ex.img}" class="w-14 h-14 rounded-2xl object-cover">
+                                        <div>
+                                            <h3 class="font-black text-xs uppercase italic">${ex.n}</h3>
+                                            <p class="text-[9px] text-slate-500 font-bold tracking-widest">+${ex.kcal} KCAL</p>
+                                        </div>
+                                    </div>
+                                    <i class="fas ${locked?'fa-crown text-amber-400':'fa-play text-[#42d1f5]'} text-sm"></i>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                if (!state.isPrem) {
+                    container.innerHTML = `
+                        <div class="glass p-12 text-center border-dashed border-2 border-amber-400/20">
+                            <i class="fas fa-lock text-4xl mb-4 text-amber-400"></i>
+                            <h3 class="font-black uppercase">Plan Ishrane Zaključan</h3>
+                            <button onclick="showPremium()" class="mt-4 text-[#42d1f5] font-black text-[10px] uppercase">Otključaj sada</button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="glass p-6 border-l-4 border-amber-400 mb-4">
+                            <p class="text-amber-400 font-black text-[10px] uppercase mb-1">Djordje preporučuje</p>
+                            <h3 class="font-black uppercase italic mb-2">Power Meal Plan</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">Doručak: 100g ovsenih pahuljica, 30g badema, 1 merica whey proteina.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function openEx(i) {
+            activeEx = db[i];
+            document.getElementById('exName').innerText = activeEx.n;
+            document.getElementById('exImg').src = activeEx.img;
+            document.getElementById('exModal').classList.remove('hidden');
+            timeLeft = 45;
+            updateCircle();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('startBtn');
+            if(timer) { clearInterval(timer); timer = null; btn.innerText = "CONTINUE"; }
+            else {
+                btn.innerText = "PAUSE";
+                timer = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timerText').innerText = timeLeft;
+                    updateCircle();
+                    if(timeLeft > 0 && timeLeft < 6) tick.play();
+                    if(timeLeft <= 0) {
+                        clearInterval(timer);
+                        state.count++; state.kcal += activeEx.kcal;
+                        save(); complete.play();
+                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                        alert("TRENING USPEŠAN! 🔥");
+                        closeEx(); render();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateCircle() {
+            let deg = ((45 - timeLeft) / 45) * 360;
+            document.getElementById('timerCircle').style.setProperty('--p', deg + 'deg');
+        }
+
+        function checkCode() {
+            if(document.getElementById('activationCode').value.toUpperCase() === "PRO2026") {
+                state.isPrem = true; save();
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                alert("DOBRODOŠLI U ULTRA ELITE TIM!");
+                hidePremium(); render();
+            } else { alert("Netačan kod!"); }
+        }
+
+        function switchTab(t) { currentTab = t; 
+            document.getElementById('tabW').className = t==='workout' ? 'flex-1 py-4 rounded-2xl font-black text-[11px] uppercase bg-white text-black shadow-xl' : 'flex-1 py-4 rounded-2xl font-black text-[11px] uppercase glass text-slate-400';
+            document.getElementById('tabD').className = t==='diet' ? 'flex-1 py-4 rounded-2xl font-black text-[11px] uppercase bg-white text-black shadow-xl' : 'flex-1 py-4 rounded-2xl font-black text-[11px] uppercase glass text-slate-400';
+            render(); 
+        }
+        function closeEx() { document.getElementById('exModal').classList.add('hidden'); clearInterval(timer); timer = null; document.getElementById('startBtn').innerText = "START"; }
+        function showPremium() { document.getElementById('premiumPanel').classList.remove('hidden'); }
+        function hidePremium() { document.getElementById('premiumPanel').classList.add('hidden'); }
+
+        render();
+    </script>
+</body>
+</html>
